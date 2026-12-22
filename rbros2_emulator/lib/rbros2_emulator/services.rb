@@ -200,10 +200,8 @@ module RbROS2Emulator
       response && [response, RequestId.new(@link.gid, sequence)]
     end
 
-    # Forgets the request of +future+ (a Future or its number).
-    def remove_pending_request(future)
-      @link.forget_request(future.is_a?(Future) ? future.request_id : future)
-    end
+    # Forgets the request with the number Future#request_id.
+    def remove_pending_request(request_id) = @link.forget_request(Integer(request_id))
 
     def prune_pending_requests = @link.forget_requests
   end

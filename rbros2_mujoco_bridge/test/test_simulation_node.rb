@@ -65,4 +65,31 @@ class SimulationNodeTest < Minitest::Test
     assert_equal :success, @executor.spin_until_future_complete(future, RbROS2::Duration.new(5))
     assert future.get.success
   end
+
+  def test_sensors_and_transforms
+    xml = File.read(CARTPOLE).sub('</mujoco>', '<sensor><jointpos joint="hinge"/></sensor></mujoco>')
+    model = Tempfile.create(['model', '.xml']) do |file|
+      file.write(xml)
+      file.flush
+      RbROS2MujocoBridge::Model.load(file.path)
+    end
+    @simulation = RbROS2MujocoBridge::SimulationNode.new(model, name: unique('sim'), namespace: unique('robot'),
+                                                                speed: nil, transforms: true)
+    @executor.add_node(@simulation.node)
+    sensors = []
+    frames = []
+    ends = [@node.create_subscription('std_msgs/msg/Float64MultiArray', topic('sensors'), 10) do |one|
+      sensors << one.data
+    end,
+            @node.create_subscription('tf2_msgs/msg/TFMessage', '/tf', 10) { |one| frames.concat(one.transforms) }]
+    @simulation.data.qpos[1] = 0.5
+    wait_until do
+      @simulation.advance
+      5.times { @executor.spin_once(RbROS2::Duration.new(0, 1_000_000)) }
+      sensors.any? && frames.any?
+    end
+    assert_in_delta 0.5, sensors.first.first, 0.2
+    assert_includes frames.map(&:child_frame_id), 'pole'
+    assert_equal 2, ends.size
+  end
 end

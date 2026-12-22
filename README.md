@@ -117,7 +117,7 @@ ROS 2 w jednym procesie. Najwięcej daje zwiększenie `num_envs`.
 ## Budowanie i testy
 
 ```sh
-BUNDLE_WITHOUT=bridges bundle install && bundle exec rake test:rbros2_emulator   # sam emulator
+export ONLY_EMULATOR=1; bundle install && bundle exec rake test:rbros2_emulator   # sam emulator
 bundle install && bundle exec rake test                                          # wszystko na emulatorze
 RBROS2_BACKEND=ros2 bundle install && RBROS2_BACKEND=ros2 bundle exec rake test  # wszystko na ROS 2
 bundle exec rake build                                                           # gemy w pkg/

@@ -105,4 +105,23 @@ class EmulatorTest < Minitest::Test
     lines = run_ruby(code).lines.map { |line| line.sub(/\[\d+\.\d+\] /, '').chomp }
     assert_equal ['[INFO] [a.b]: once', '[WARN] [a.b]: 1', '[WARN] [a.b]: 2', '[DEBUG] [a.b]: visible'], lines
   end
+
+  def test_throttled_logs
+    code = <<~RUBY
+      logger = RbROS2.get_logger('log')
+      clock = RbROS2::Clock.new(:steady_time)
+      5.times { logger.info_throttle(clock, 60_000, 'one') }
+      3.times { logger.info_skipfirst('two') }
+      logger.info_function(-> { false }, 'never')
+      logger.info_expression(true, 'last')
+    RUBY
+    output = run_ruby(code, {}, '-r', 'rbros2_emulator/drop_in')
+    assert_equal(%w[one two two last], output.lines.map { |line| line.split.last })
+  end
+
+  def test_emulator_after_the_real_library
+    code = "$LOADED_FEATURES << '/gems/rbros2.rb'; module RbROS2; end; require 'rbros2_emulator/drop_in'"
+    output, = Open3.capture2e(RbConfig.ruby, '-I', LIBRARY, '-e', code)
+    assert_match(/rbros2 is already loaded/, output)
+  end
 end

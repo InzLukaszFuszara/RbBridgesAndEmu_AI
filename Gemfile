@@ -4,8 +4,9 @@ source 'https://rubygems.org'
 
 gemspec path: 'rbros2_emulator'
 
-# The bridges need the native libraries: BUNDLE_WITHOUT=bridges leaves only the emulator.
-group :bridges do
+# The bridges need LibTorch and MuJoCo: ONLY_EMULATOR=1 leaves them out. A group is not enough, because
+# some versions of Bundler install the gems of an excluded group.
+unless ENV['ONLY_EMULATOR']
   gemspec path: 'rbros2_mujoco_bridge'
   gemspec path: 'rbros2_torch_bridge'
 end

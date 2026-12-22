@@ -1,0 +1,68 @@
+# RuboCop and the tests that need no compilation, on every change.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ONLY_EMULATOR: 1
+
+jobs:
+  test:
+    name: Ruby ${{ matrix.ruby }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ['3.2', '3.3', '3.4', '4.0']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - run: bundle exec rake test:rbros2_emulator
+
+  rubocop:
+    name: RuboCop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - run: bundle exec rubocop
+
+  mujoco:
+    name: MuJoCo bridge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      MUJOCO_VERSION: 4.2.0
+      RBROS2_BACKEND: emulator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - run: gem install --no-document rb_mujoco 'minitest:~> 5.20'
+      - name: MuJoCo
+        run: |
+          python3 -m pip download "mujoco-core==$MUJOCO_VERSION" --no-deps --only-binary=:all: \
+            --platform manylinux_2_28_x86_64 --python-version 313 -d "$RUNNER_TEMP/wheels"
+          unzip -qo "$RUNNER_TEMP"/wheels/*.whl -d "$RUNNER_TEMP/mujoco"
+          echo "MUJOCO_LIB=$RUNNER_TEMP/mujoco/mujoco/libmujoco.so.$MUJOCO_VERSION" >> "$GITHUB_ENV"
+      - name: Tests
+        run: |
+          for file in rbros2_mujoco_bridge/test/test_*.rb; do
+            ruby -Irbros2_emulator/lib -Irbros2_mujoco_bridge/lib "$file"
+          done
