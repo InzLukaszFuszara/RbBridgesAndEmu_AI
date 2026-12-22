@@ -21,6 +21,9 @@ end
 desc 'Test all gems'
 task test: GEMS.map { |name| "test:#{name}" }
 
+desc 'Use the window of Humanoid-v2 and save a screenshot after every step, see VISUAL.md'
+task(:visual) { ruby 'test/visual/scenario.rb' }
+
 desc 'Build all gems in pkg/'
 task :build do
   mkdir_p 'pkg'

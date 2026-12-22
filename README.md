@@ -99,6 +99,7 @@ Uruchom je w katalogu repozytorium, po `bundle install` przez `bundle exec`:
 | [environment_server.rb](examples/environment_server.rb) | symulacje w osobnym procesie dla `train_cartpole.rb /mujoco_env` (tylko ROS 2) |
 | [run_policy.rb](examples/run_policy.rb) | wytrenowana sieć steruje symulacją przez tematy `joint_states` i `ctrl` |
 | [run_humanoid_v2.rb](examples/run_humanoid_v2.rb) | środowisko Humanoid-v2 z losowymi akcjami, średnia długość i suma nagród epizodów |
+| [view_humanoid_v2.rb](examples/view_humanoid_v2.rb) | okno z robotem Humanoid-v2, nagrodami i sterowaniem symulacją |
 
 ### Humanoid-v2
 
@@ -112,6 +113,22 @@ server = HumanoidV2.server(num_envs: 64)
 executor.add_node(server.node)
 env = HumanoidV2.new(executor:)
 ```
+
+![Okno Humanoid-v2](test/visual/screens/12_click_step.png)
+
+Okno wymaga GTK 4, gema `gtk4` i biblioteki Filament z pakietu `mujoco-studio`, rozpakowanej do tego samego katalogu co
+`mujoco-core`. Szczegóły są w [instrukcji RbMuJoCo_AI](https://github.com/InzLukaszFuszara/RbMuJoCo_AI/blob/main/BUILDING_LINUX.md).
+
+```sh
+sudo apt-get install -y libgtk-4-dev libgirepository1.0-dev mesa-vulkan-drivers
+gem install gtk4                                  # w repozytorium: VIEWER=1 bundle install
+export MUJOCO_FILAMENT_LIB="$(dirname "$MUJOCO_LIB")/libmujoco_filament.so"
+RBROS2_BACKEND=emulator ruby examples/view_humanoid_v2.rb
+```
+
+Lewy przycisk myszki obraca kamerę, prawy ją przesuwa, a kółko przybliża. Klawisze są wypisane w oknie. Losowy robot upada
+po około 0,4 s, więc wygodniej oglądać go wolniej (klawisz S). Bez karty graficznej ustaw `MUJOCO_SOFTWARE_RENDERING=1`.
+Wytrenowaną sieć dodasz jako wpis w `Playback::POLICIES`.
 
 Różnice względem oryginału, który używał starego MuJoCo przez `mujoco-py`:
 
@@ -144,10 +161,11 @@ ROS 2 w jednym procesie. Najwięcej daje zwiększenie `num_envs`.
 export ONLY_EMULATOR=1; bundle install && bundle exec rake test:rbros2_emulator   # sam emulator
 bundle install && bundle exec rake test                                          # wszystko na emulatorze
 RBROS2_BACKEND=ros2 bundle install && RBROS2_BACKEND=ros2 bundle exec rake test  # wszystko na ROS 2
+VIEWER=1 bundle install && VIEWER=1 bundle exec rake visual                       # okno, zrzuty ekranu
 bundle exec rake build                                                           # gemy w pkg/
 ```
 
-Zasady projektu: [KNOWLEDGE.md](KNOWLEDGE.md). Historia zmian: [CHANGELOG.md](CHANGELOG.md).
+Zasady projektu: [KNOWLEDGE.md](KNOWLEDGE.md), testy wizualne: [VISUAL.md](VISUAL.md). Historia zmian: [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencja
 

@@ -14,6 +14,9 @@ end
 # ROS 2 is compiled during the installation: RBROS2_BACKEND=ros2 bundle install
 gem 'rbros2', '~> 1.3' if ENV['RBROS2_BACKEND'] == 'ros2'
 
+# The window of examples/view_humanoid_v2.rb: VIEWER=1 bundle install
+gem 'gtk4', '~> 4.4' if ENV['VIEWER']
+
 gem 'minitest', '~> 5.20'
 gem 'rake', '~> 13.0'
 gem 'rubocop', '~> 1.80', require: false
