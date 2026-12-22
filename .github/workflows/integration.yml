@@ -1,0 +1,54 @@
+# All gems with ROS 2 Jazzy, LibTorch and MuJoCo. Compiling takes long, so it is started by hand.
+# It needs rbtorch_ai 2.11 on rubygems.org.
+name: Integration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LIBTORCH_VERSION: 2.15.0
+  MUJOCO_VERSION: 4.2.0
+  RBROS2_BACKEND: ros2
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash -e {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - name: ROS 2 Jazzy
+        run: |
+          sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
+            -o /usr/share/keyrings/ros-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu noble main" \
+            | sudo tee /etc/apt/sources.list.d/ros2.list
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ros-jazzy-ros-base ros-jazzy-example-interfaces
+      - name: LibTorch and MuJoCo
+        run: |
+          curl -fsSLO https://raw.githubusercontent.com/InzLukaszFuszara/RbTorch_AI/main/tools/libtorch_fetch.py
+          python3 -B libtorch_fetch.py "$LIBTORCH_VERSION" "$RUNNER_TEMP/libtorch"
+          echo "LIBTORCH=$RUNNER_TEMP/libtorch" >> "$GITHUB_ENV"
+          python3 -m pip download "mujoco-core==$MUJOCO_VERSION" --no-deps --only-binary=:all: \
+            --platform manylinux_2_28_x86_64 --python-version 313 -d "$RUNNER_TEMP/wheels"
+          unzip -qo "$RUNNER_TEMP"/wheels/*.whl -d "$RUNNER_TEMP/mujoco"
+          echo "MUJOCO_LIB=$RUNNER_TEMP/mujoco/mujoco/libmujoco.so.$MUJOCO_VERSION" >> "$GITHUB_ENV"
+      - name: Gems
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          bundle install
+      - name: Tests on the emulator
+        run: RBROS2_BACKEND=emulator bundle exec rake test
+      - name: Tests on ROS 2
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          bundle exec rake test

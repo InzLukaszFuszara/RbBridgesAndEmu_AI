@@ -1,0 +1,5 @@
+string name
+InterfaceType request_type
+QoSProfile request_qos
+InterfaceType response_type
+QoSProfile response_qos

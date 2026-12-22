@@ -1,0 +1,8 @@
+/pkg/
+/tmp/
+/.bundle/
+/vendor/
+/Gemfile.lock
+*.gem
+*.pt
+MUJOCO_LOG.TXT

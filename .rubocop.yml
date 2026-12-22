@@ -1,0 +1,62 @@
+inherit_mode:
+  merge: [Exclude]
+
+plugins:
+  - rubocop-minitest
+  - rubocop-rake
+
+AllCops:
+  TargetRubyVersion: 3.2
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - 'pkg/**/*'
+    - 'tmp/**/*'
+    - 'vendor/**/*'
+
+# A test tells one story, which often takes several assertions.
+Metrics:
+  Exclude: ['**/test/**/*']
+# The main file of a gem describes its module.
+Style/Documentation:
+  AllowedConstants: [RbROS2Emulator, RbBridge]
+  Exclude: ['**/test/**/*']
+Style/OneClassPerFile:
+  Exclude: ['**/test/**/*']
+Minitest/MultipleAssertions:
+  Enabled: false
+Minitest/EmptyLineBeforeAssertionMethods:
+  Enabled: false
+# The numbers of the simulations are compared exactly on purpose.
+Lint/FloatComparison:
+  Exclude: ['**/test/**/*']
+
+# The process of the simulation has to stop in every case.
+Minitest/SkipEnsure:
+  Enabled: false
+
+Metrics/BlockLength:
+  Exclude: ['**/*.gemspec', Rakefile, '**/test/**/*']
+
+# Options of a public constructor are keywords with a default value.
+Metrics/ParameterLists:
+  CountKeywordArgs: false
+
+# Names of the ROS 2 API (get_parameter, ...).
+Naming/AccessorMethodName:
+  Enabled: false
+# Names of ROS 2 and Gymnasium, such as spin_until_future_complete and terminated.
+Naming/PredicateMethod:
+  Enabled: false
+
+Metrics/AbcSize:
+  Max: 23
+Metrics/MethodLength:
+  Max: 15
+Metrics/CyclomaticComplexity:
+  Max: 9
+Metrics/ClassLength:
+  Max: 130
+
+Lint/EmptyClass:
+  AllowComments: true

@@ -1,0 +1,9 @@
+string name
+rcl_interfaces/ParameterDescriptor[] parameters
+rcl_interfaces/ParameterValue[] parameter_values
+Topic[] publishers
+Topic[] subscriptions
+Service[] service_clients
+Service[] service_servers
+Action[] action_clients
+Action[] action_servers

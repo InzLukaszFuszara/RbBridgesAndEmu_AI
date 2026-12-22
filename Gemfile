@@ -1,0 +1,20 @@
+# frozen_string_literal: true
+
+source 'https://rubygems.org'
+
+gemspec path: 'rbros2_emulator'
+
+# The bridges need the native libraries: BUNDLE_WITHOUT=bridges leaves only the emulator.
+group :bridges do
+  gemspec path: 'rbros2_mujoco_bridge'
+  gemspec path: 'rbros2_torch_bridge'
+end
+
+# ROS 2 is compiled during the installation: RBROS2_BACKEND=ros2 bundle install
+gem 'rbros2', '~> 1.3' if ENV['RBROS2_BACKEND'] == 'ros2'
+
+gem 'minitest', '~> 5.20'
+gem 'rake', '~> 13.0'
+gem 'rubocop', '~> 1.80', require: false
+gem 'rubocop-minitest', require: false
+gem 'rubocop-rake', require: false
