@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  BUNDLE_WITHOUT: bridges
+  ONLY_EMULATOR: 1
 
 jobs:
   test:
