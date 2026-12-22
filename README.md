@@ -98,6 +98,30 @@ Uruchom je w katalogu repozytorium, po `bundle install` przez `bundle exec`:
 | [train_cartpole.rb](examples/train_cartpole.rb) | trening REINFORCE w 64 symulacjach, około 20 s na CPU |
 | [environment_server.rb](examples/environment_server.rb) | symulacje w osobnym procesie dla `train_cartpole.rb /mujoco_env` (tylko ROS 2) |
 | [run_policy.rb](examples/run_policy.rb) | wytrenowana sieć steruje symulacją przez tematy `joint_states` i `ctrl` |
+| [run_humanoid_v2.rb](examples/run_humanoid_v2.rb) | środowisko Humanoid-v2 z losowymi akcjami, średnia długość i suma nagród epizodów |
+
+### Humanoid-v2
+
+[humanoid_v2.rb](examples/humanoid_v2.rb) odtwarza `Humanoid-v2` z Gymnasium 0.29.1: ten sam model, 376 obserwacji,
+17 akcji, nagroda, koniec epizodu i limit 1000 kroków. `info` zawiera części nagrody pod nazwami z Gymnasium.
+
+```ruby
+require_relative 'examples/humanoid_v2'
+
+server = HumanoidV2.server(num_envs: 64)
+executor.add_node(server.node)
+env = HumanoidV2.new(executor:)
+```
+
+Różnice względem oryginału, który używał starego MuJoCo przez `mujoco-py`:
+
+- `cinert`, `cvel`, `cfrc_ext` i środek masy odpowiadają stanowi po kroku. W Gymnasium są opóźnione o ostatni etap
+  całkowania, więc nagroda różni się zwykle o mniej niż 0,001, a przy uderzeniu o ziemię nawet o około 0,1.
+- `cfrc_ext` jest liczone zawsze. W oryginale z MuJoCo 2.0 i nowszym były to same zera. Wymaga tego dodany do modelu
+  czujnik, który nie zmienia ruchu.
+- Początkowy obrót tułowia jest losowany jako obrót do 0,01 rad wokół każdej osi, a nie jako zmiana liczb kwaternionu.
+  Generator liczb losowych jest inny, więc to samo ziarno daje inny początek niż w Pythonie.
+- Obserwacje mają typ `float32`; `HumanoidV2.new(executor:, dtype: :float64)` daje `float64` jak w Gymnasium.
 
 ## Szybkość
 
@@ -128,4 +152,5 @@ Zasady projektu: [KNOWLEDGE.md](KNOWLEDGE.md). Historia zmian: [CHANGELOG.md](CH
 ## Licencja
 
 Kod: [GNU GPL 3.0](LICENSE). Dokumentacja: [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0). Definicje wiadomości ROS 2 w
-`rbros2_emulator/interfaces` mają licencje Apache 2.0 i BSD ([NOTICE](rbros2_emulator/interfaces/NOTICE)).
+`rbros2_emulator/interfaces` mają licencje Apache 2.0 i BSD ([NOTICE](rbros2_emulator/interfaces/NOTICE)). Model
+`examples/humanoid_v2.xml` pochodzi z Gymnasium i ma licencję [MIT](examples/LICENSE-MIT-gymnasium).
