@@ -50,4 +50,9 @@ class MultiArrayTest < Minitest::Test
     assert_raises(ArgumentError) { codec.decode(wrong.serialize) }
     assert_raises(ArgumentError) { RbBridge::MultiArray.new(:float16) }
   end
+
+  def test_other_version_of_the_exchange
+    text = JSON.generate(protocol: RbBridge::Exchange::PROTOCOL + 1)
+    assert_match(/update the gems/, assert_raises(ArgumentError) { RbBridge::Exchange.load_spec(text) }.message)
+  end
 end

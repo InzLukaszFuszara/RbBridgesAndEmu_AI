@@ -30,7 +30,8 @@ module RbROS2Emulator
     def value_to_string
       case value
       when Float then format('%.6f', value)
-      when Array then "[#{value.map { |item| Parameter.new('', item).value_to_string }.join(', ')}]"
+      # rclcpp writes the elements of an array with the short format of C++ streams.
+      when Array then "[#{value.map { |item| item.is_a?(Float) ? format('%g', item) : item }.join(', ')}]"
       else value.nil? ? 'not set' : value.to_s
       end
     end
@@ -91,6 +92,10 @@ module RbROS2Emulator
       entry = fetch(name)
       if entry.descriptor.read_only
         raise Exceptions::ParameterImmutableException, "cannot undeclare parameter '#{name}' because it is read-only"
+      end
+      unless entry.descriptor.dynamic_typing
+        raise Exceptions::InvalidParameterTypeException,
+              "parameter '#{name}' has invalid type: cannot undeclare a statically typed parameter"
       end
 
       @entries.delete(name)
@@ -226,13 +231,9 @@ module RbROS2Emulator
     def get_parameters(names_or_prefix)
       return names_or_prefix.map { |name| get_parameter(name) } unless names_or_prefix.is_a?(String)
 
-      get_parameters_by_prefix(names_or_prefix)
-    end
-
-    def get_parameters_by_prefix(prefix)
-      start = prefix.empty? ? '' : "#{prefix}."
+      start = names_or_prefix.empty? ? '' : "#{names_or_prefix}."
       names = parameters.names.select { |name| name.start_with?(start) }
-      names.to_h { |name| [name.delete_prefix(start), get_parameter(name)] }
+      names.to_h { |name| [name.delete_prefix(start), get_parameter(name).value] }
     end
 
     def set_parameter(parameter) = set_parameters_atomically([parameter])

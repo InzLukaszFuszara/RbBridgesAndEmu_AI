@@ -45,6 +45,16 @@ class ParityTest < Minitest::Test
     assert_empty RbROS2.singleton_methods - RbROS2Emulator.singleton_methods
   end
 
+  # Methods that only the emulator has would stop working on ROS 2.
+  def test_no_additional_methods
+    internal = %i[link copy write complete ready? accepts? limit nanoseconds simulated=]
+    [RbROS2::Node, RbROS2::Clock, RbROS2::Client, RbROS2::Service, RbROS2::Future, RbROS2::QoS, RbROS2::Publisher,
+     RbROS2::Subscription, RbROS2::Parameter, RbROS2::Message, RbROS2::Executor].each do |real|
+      emulated = RbROS2Emulator.const_get(real.name.split('::').last)
+      assert_empty emulated.public_instance_methods - real.public_instance_methods - internal, real
+    end
+  end
+
   private
 
   def compare_methods(name)
