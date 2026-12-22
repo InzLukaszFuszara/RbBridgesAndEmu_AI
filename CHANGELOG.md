@@ -5,6 +5,7 @@ Wszystkie trzy gemy mają wspólny numer wersji.
 ## Niewydane
 
 - Przykład `examples/humanoid_v2.rb`: środowisko Humanoid-v2 z Gymnasium. Gemy się nie zmieniły.
+- `examples/view_humanoid_v2.rb`: okno z robotem, nagrodami i sterowaniem symulacją oraz jego test wizualny.
 
 ## 0.1.0
 

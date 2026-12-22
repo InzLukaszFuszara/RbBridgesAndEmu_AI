@@ -14,3 +14,9 @@
 * Definicje w `interfaces/` pochodzą z ROS 2 Jazzy, bez komentarzy. Nie edytuj ich ręcznie.
 * Wersje trzech gemów zmieniaj razem. Kolejność publikacji: `rbtorch_ai`, `rbros2_emulator`, mosty.
 * Dokumentacja jest po polsku, a RDoc i komentarze w kodzie po angielsku. Testy: Minitest, każdy plik w osobnym procesie.
+* Okno Humanoid-v2 (`examples/viewer`) powstaje w GTK 4, a obraz rysuje Filament (`mjrf_*`) przez Vulkan, tak jak w
+  RbMuJoCo_AI. `Playback` nie zna GTK i ma testy jednostkowe.
+* [VISUAL.md](VISUAL.md) opisuje test wizualny tego okna: jak robić zrzut ekranu po każdym kroku myszki i klawiatury, jak
+  AI opisuje sekwencję zrzutów w kategoriach INFO, WARNING i ERROR oraz jak powinny wyglądać robot, liczby i kamera.
+  Przeczytaj go przed zmianą w GUI, a po niej wykonaj `rake visual` i zaktualizuj `test/visual/REPORT.md`. ERROR
+  blokuje scalenie.
